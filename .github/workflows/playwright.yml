@@ -1,0 +1,29 @@
+name: Otomatisasi Playwright Sentry
+
+# Kapan robot ini bekerja? Saat ada kode baru yang di-Push ke GitHub!
+on:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  test:
+    timeout-minutes: 60
+    runs-on: ubuntu-latest # Kita sewa komputer Linux gratis dari GitHub
+
+    steps:
+    - name: Mengambil kode dari brankas GitHub
+      uses: actions/checkout@v4
+
+    - name: Menginstal mesin Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: 20
+
+    - name: Menginstal library bawaan (termasuk Sentry)
+      run: npm install
+
+    - name: Menginstal browser Playwright (Chromium, dll)
+      run: npx playwright install --with-deps
+
+    - name: MENJALANKAN TES!
+      run: npx playwright test
