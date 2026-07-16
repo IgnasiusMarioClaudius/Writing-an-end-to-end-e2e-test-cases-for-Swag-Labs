@@ -1,17 +1,16 @@
-import * as Sentry from '@sentry/node';
+import * as Sentry from "@sentry/node";
 
-// Nyalakan Sentry dengan DSN hardcode & mode cerewet (debug: true)
+// 1. Kita nyalakan mesin Sentry langsung dengan DSN Anda
 Sentry.init({
-  dsn: 'https://6b0bf71f9fc3e2ea50816b174803ea5b@o4511710095212544.ingest.us.sentry.io/4511726124400640',
-  debug: true,
+  dsn: "https://d307fa96178b9724dabe62d076270566@o4511710095212544.ingest.us.sentry.io/4511737236684800",
 });
 
-console.log("🚀 Mencoba mengirim error ke Sentry...");
+console.log("Memicu ledakan murni...");
 
-// Buat error palsu murni
-Sentry.captureException(new Error("Ini ledakan tes MURNI tanpa Playwright"));
+// 2. Kita lempar bom error manual
+Sentry.captureException(new Error("BOOM! Ini ledakan tes murni untuk E2E Project!"));
 
-// Memaksa sistem menunggu 3 detik agar data benar-benar terbang
-await Sentry.flush(3000);
+// 3. Kita paksa Sentry menunggu 2 detik agar datanya benar-benar terbang ke server
+await Sentry.close(2000);
 
-console.log("✅ Skrip selesai dijalankan!");
+console.log("Ledakan murni sukses dikirim ke satelit Sentry! 🚀");

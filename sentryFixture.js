@@ -1,30 +1,26 @@
 import { test as base } from '@playwright/test';
 import * as Sentry from '@sentry/node';
 
-// 1. INISIALISASI SENTRY
 Sentry.init({
-  dsn: 'https://6b0bf71f9fc3e2ea50816b174803ea5b@o4511710095212544.ingest.us.sentry.io/4511726124400640',
+  dsn: process.env.SENTRY_DSN,
   tracesSampleRate: 1.0,
-  debug: true, // NYALAKAN LAGI AGAR SENTRY BISA LAPOR DI TERMINAL
+  debug: true,
 });
 
-// 2. FIXTURE PLAYWRIGHT
 export const test = base.extend({
   page: async ({ page, browserName }, use, testInfo) => {
     
-    // PELACAK 1: Akan muncul di terminal jika file ini benar-benar dijalankan
-    console.log(`\n[AKTIF] Mengawasi tes: ${testInfo.title} di browser ${browserName}`);
+    console.log(`\n Supervise tests: ${testInfo.title} di browser ${browserName}`);
     
     Sentry.setTag('browser', browserName);
     Sentry.setTag('test_title', testInfo.title);
 
     await use(page);
 
-    // PELACAK 2: Akan muncul setelah tes selesai/gagal
     console.log(`[CEK] Status tes: ${testInfo.status}`);
 
     if (testInfo.status !== testInfo.expectedStatus) {
-      console.log('[ACTION] Memotret Error dan Mengirim ke Sentry...');
+      console.log('Photographing Error and send to Sentry...');
       
       const screenshot = await page.screenshot({ timeout: 5000 });
 
@@ -35,12 +31,14 @@ export const test = base.extend({
           contentType: 'image/png',
         });
         
-        const errorMessage = testInfo.error?.message || 'Tes gagal';
-        Sentry.captureException(new Error(`[TEST FAILED] ${testInfo.title} \n ${errorMessage}`));
+        scope.setFingerprint([testInfo.title]);
+        
+        const errorMessage = testInfo.error?.message || 'Test Failed';
+        Sentry.captureException(new Error(`TEST FAILED ${testInfo.title} \n ${errorMessage}`));
       });
 
       await Sentry.flush(5000);
-      console.log('[BERHASIL] Data telah dikirim!');
+      console.log('Succeed');
     }
   },
 });
